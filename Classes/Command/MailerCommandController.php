@@ -23,15 +23,4 @@ class MailerCommandController extends CommandController
         $this->mailerService->sendTestMail($to);
         $this->outputLine('Test email sent to %s (Fluid template)', [$to]);
     }
-
-    /**
-     * Send a test email using a Content Repository template node
-     *
-     * @param string $to Recipient email address
-     */
-    public function sendTestFromTemplateNodeCommand(string $to)
-    {
-        $this->mailerService->sendTestMailFromContentRepository($to);
-        $this->outputLine('Test email sent to %s (Content Repository template)', [$to]);
-    }
 }

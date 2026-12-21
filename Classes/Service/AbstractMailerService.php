@@ -8,17 +8,11 @@ namespace FormatD\Mailer\Service;
 
 use Neos\Flow\Annotations as Flow;
 use Neos\Flow\Configuration\ConfigurationManager;
-use Neos\Flow\Core\Bootstrap;
 use Neos\Flow\ObjectManagement\ObjectManagerInterface;
 use Neos\FluidAdaptor\View\Exception\InvalidSectionException;
 use Neos\FluidAdaptor\View\StandaloneView as FluidStandaloneView;
 use Neos\SymfonyMailer\Exception\InvalidMailerConfigurationException;
 use Neos\SymfonyMailer\Service\MailerService;
-use Neos\ContentRepository\Core\SharedModel\Node\NodeAggregateId;
-use Neos\ContentRepository\Core\Projection\ContentGraph\Node;
-use Neos\ContentRepository\Core\Projection\ContentGraph\VisibilityConstraints;
-use GuzzleHttp\Client;
-use GuzzleHttp\Exception\ClientException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
@@ -74,15 +68,7 @@ abstract class AbstractMailerService
     protected MailerService $coreMailerService;
 
     #[Flow\Inject]
-    protected ContentRepositoryService $contentRepositoryService;
-
-    #[Flow\Inject]
     protected MailFactory $mailFactory;
-
-    #[Flow\Inject(name: "FormatD.Mailer:MailerLogger")]
-    protected $mailerLogger;
-
-    protected $client;
 
     /**
      * Get Configuration
@@ -90,18 +76,6 @@ abstract class AbstractMailerService
     public function initializeObject()
     {
         $this->defaultFrom = array($this->mailSettings['defaultFrom']['address'] => $this->mailSettings['defaultFrom']['name']);
-
-        $clientOptions = [];
-        $clientOptions = $this->setSslVerification($clientOptions);
-        $this->client = new Client($clientOptions);
-    }
-
-    protected function setSslVerification(array $clientOptions): array
-    {
-        $flowContext = Bootstrap::getEnvironmentConfigurationSetting('FLOW_CONTEXT');
-        $clientOptions['verify'] = !str_contains($flowContext, 'Development');
-
-        return $clientOptions;
     }
 
     /**
@@ -262,52 +236,6 @@ abstract class AbstractMailerService
     }
 
     /**
-     * Get a Content Repository node by its aggregate ID
-     */
-    public function getNodeById(string $id): Node
-    {
-        $contentRepository = $this->contentRepositoryService->getContentRepository();
-        $contentGraph = $this->contentRepositoryService->getContentGraph($contentRepository);
-
-        $generalizations = $contentRepository->getVariationGraph()->getRootGeneralizations();
-        $dimensionSpacePoint = reset($generalizations);
-
-        $subgraph = $contentGraph->getSubgraph(
-            $dimensionSpacePoint,
-            VisibilityConstraints::withoutRestrictions(),
-        );
-
-        return $subgraph->findNodeById(NodeAggregateId::fromString($id));
-    }
-
-    /**
-     * Render a Content Repository email node to HTML via HTTP request
-     */
-    public function getHtml(Node $emailNode): string
-    {
-        $emailUri = $this->contentRepositoryService->uriForNode($emailNode);
-
-        try {
-            $response = $this->client->request('GET', $emailUri);
-        } catch (ClientException $e) {
-            $this->mailerLogger->error("MAILER_ERROR :: " . $e->getResponse()->getBody()->getContents());
-            throw $e;
-        }
-
-        if ($response->getStatusCode() !== 200) {
-            $this->mailerLogger->error("MAILER_ERROR :: " . $response->getStatusCode());
-        }
-
-        $html = $response->getBody()->getContents();
-
-        if ($this->mailSettings['attachEmbeddedImages']) {
-            $html = $this->attachHtmlInlineImages($html);
-        }
-
-        return $html;
-    }
-
-    /**
      * Sends test email using Fluid template to check the configuration
      *
      * @param string|array $to
@@ -325,28 +253,5 @@ abstract class AbstractMailerService
         $mail->to($to);
 
         $this->sendMail($mail);
-    }
-
-    /**
-     * Sends test email using a Content Repository template node
-     *
-     * @param string|array $to
-     * @return void
-     * @throws InvalidMailerConfigurationException|TransportExceptionInterface
-     */
-    public function sendTestMailFromContentRepository($to)
-    {
-        $templateNodeId = $this->mailSettings['templateNodes']['test'] ?? '';
-        if (empty($templateNodeId)) {
-            throw new \RuntimeException('No test template node configured in FormatD.Mailer.templateNodes.test', 1714142100);
-        }
-
-        $this->send(
-            'Format D Mailer // Test E-Mail',
-            $to,
-            null,
-            'Hello guys, this is a test e-mail',
-            $this->getHtml($this->getNodeById($templateNodeId))
-        );
     }
 }

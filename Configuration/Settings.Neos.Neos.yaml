@@ -1,5 +1,0 @@
-Neos:
-  Neos:
-    fusion:
-      autoInclude:
-        FormatD.Mailer: true
