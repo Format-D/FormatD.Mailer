@@ -30,10 +30,5 @@ FormatD:
     defaultTo:
       address: 'example@example.com'
       name: 'Example To'
-    site:
-      siteNodeName: ''
-      contentRepositoryId: 'default'
-    templateNodes:
-      test: ''
     logging:
       emailDispatch: false

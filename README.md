@@ -1,6 +1,6 @@
 # FormatD.Mailer
 
-A template mailer for Neos Flow and Neos CMS projects.
+A template mailer for Neos Flow applications. The 3.x line also serves Neos CMS projects.
 
 ## Features
 
@@ -25,7 +25,12 @@ Releases and compatibility:
 
 | Package version | Neos Flow version | `neos/form` version |
 |-----------------|-------------------|---------------------|
+| 4.0.x           | 9.x, without Neos | not supported       |
 | 3.0.x           | 9.x               | >= 6.0.0            |
+
+4.x is the line for Flow applications without Neos CMS. It drops everything that needs Neos: the form finisher
+`FormatD.Mailer:EmailFinisher`, the form element `FormatD.Mailer:AssetAttachment`, the `FormatD.Mailer:Email` node
+types and mails rendered from template nodes. Neos projects stay on 3.x.
 | 2.0.x           | 8.x               | >= 6.0.0            |
 | 1.1.x           | >= 6.x <= 8.x     | < 6.0.0             |
 | 1.0.x           | 4.x - 5.x         | < 6.0.0             |

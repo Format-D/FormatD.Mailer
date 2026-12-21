@@ -4,14 +4,12 @@
     "type": "neos-package",
     "license": "MIT",
     "require": {
-        "php": "^8.1",
-        "neos/neos": "^9.0",
+        "php": "^8.2",
+        "neos/flow": "^9.0",
         "neos/symfonymailer": "*",
-        "neos/fluid-adaptor": "^9.0",
-        "guzzlehttp/guzzle": "^6.0 || ^7.0"
+        "neos/fluid-adaptor": "^9.0"
     },
     "suggest": {
-        "neos/form": "Required for EmailFinisher and AssetAttachment form elements",
         "symfony/http-client": "Shared HTTP client for API based transports configured via additionalTransportFactories"
     },
     "conflict": {
